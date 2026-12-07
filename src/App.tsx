@@ -16,6 +16,13 @@ import {
 import { Analytics } from "@vercel/analytics/react";
 
 import {
+  BlogIndexView,
+  BlogPostList,
+  BlogPostView,
+  NotFoundView,
+} from "./components/Blog";
+import { BlogEditor } from "./components/BlogEditor";
+import {
   calComPullRequests,
   experience,
   highlights,
@@ -24,6 +31,8 @@ import {
   rocketChatPullRequests,
   selectedWork,
 } from "./data";
+import { getAllPosts, getPostBySlug } from "./lib/blog";
+import { AppLink, useRoute } from "./lib/router";
 import { cn } from "./lib/utils";
 
 const socialLinks: Array<{
@@ -80,158 +89,261 @@ function App() {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     window.localStorage.getItem("theme") === "light" ? "light" : "dark",
   );
+  const route = useRoute();
+  const posts = getAllPosts();
+  const activePost =
+    route.page === "blog-post" ? getPostBySlug(route.slug) : undefined;
+  const routeKey =
+    route.page === "blog-post"
+      ? `post:${route.slug}`
+      : route.page === "blog-write"
+        ? `write:${route.slug ?? "new"}`
+        : route.page;
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
     window.localStorage.setItem("theme", theme);
   }, [theme]);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [routeKey]);
+
+  useEffect(() => {
+    if (route.page === "home") {
+      document.title = "Pratheek Ravi Kumar";
+    } else if (route.page === "blog-index") {
+      document.title = "Blog — Pratheek Ravi Kumar";
+    } else if (route.page === "blog-post") {
+      document.title = activePost
+        ? `${activePost.title} — Pratheek Ravi Kumar`
+        : "Post Not Found — Pratheek Ravi Kumar";
+    } else if (route.page === "blog-write") {
+      document.title = "Write — Pratheek Ravi Kumar";
+    } else {
+      document.title = "Not Found — Pratheek Ravi Kumar";
+    }
+  }, [route.page, activePost]);
+
+  const isBlogSectionActive =
+    route.page === "blog-index" ||
+    route.page === "blog-post" ||
+    route.page === "blog-write";
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-background px-5 py-10 text-foreground sm:px-8 sm:py-16">
       <ParticleBackground theme={theme} />
-      <div className="relative z-10 mx-auto max-w-[680px]">
-        <div className="mb-8 flex items-center justify-between">
-          <a
-            href="#"
+      <div
+        className={cn(
+          "relative z-10 mx-auto",
+          route.page === "blog-write" ? "max-w-[980px]" : "max-w-[680px]",
+        )}
+      >
+        <header className="mb-8 flex items-center justify-between gap-4">
+          <AppLink
+            href="/"
             aria-label={profile.name}
-            className="block h-14 w-14 overflow-hidden rounded-full border border-border bg-muted transition hover:border-foreground"
-            onClick={(event) => event.preventDefault()}
+            className="block h-14 w-14 shrink-0 overflow-hidden rounded-full border border-border bg-muted transition hover:border-foreground"
           >
             <img
               src="/ggh.png"
               alt=""
               className="h-full w-full object-cover object-[64%_50%]"
             />
-          </a>
-          <button
-            type="button"
-            aria-label="Toggle theme"
-            onClick={() =>
-              setTheme((value) => (value === "dark" ? "light" : "dark"))
-            }
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-foreground hover:text-foreground"
-          >
-            {theme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </button>
-        </div>
-
-        <section>
-          <h1 className="max-w-[660px] font-serif text-[42px] font-normal leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
-            {profile.title}
-          </h1>
-          <p className="mt-6 max-w-[620px] text-[15.5px] leading-8 text-muted-foreground">
-            {profile.bio}
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2">
-            {highlights.map((item) => (
-              <span
-                key={item}
-                className="rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-          <nav
-            className="mt-6 flex flex-wrap gap-2 text-[14px] text-foreground"
-            aria-label="Contact and social links"
-          >
-            {socialLinks.map((link) => (
-              <SocialLink key={link.label} {...link} />
-            ))}
-          </nav>
-        </section>
-
-        <Section title="Experience" className="mt-16">
-          <ol className="space-y-8" aria-label="Experience timeline">
-            {orderedExperience.map((item, index) => (
-              <li
-                key={item.role}
-                className="relative grid gap-2 pl-9 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6"
-              >
-                {index !== orderedExperience.length - 1 && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute left-[7px] top-5 h-[calc(100%+1.25rem)] w-px",
-                      index === 0 ? "bg-foreground" : "bg-border",
-                    )}
-                  />
+          </AppLink>
+          <div className="flex items-center gap-5">
+            <nav
+              aria-label="Primary navigation"
+              className="flex items-center gap-4 text-[14px]"
+            >
+              <AppLink
+                href="/"
+                aria-current={route.page === "home" ? "page" : undefined}
+                className={cn(
+                  "transition",
+                  route.page === "home"
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "absolute left-0 top-1 flex h-4 w-4 items-center justify-center rounded-full border bg-background",
-                    index === 0 ? "border-foreground" : "border-border",
-                  )}
-                >
+              >
+                Home
+              </AppLink>
+              <AppLink
+                href="/blog"
+                aria-current={route.page === "blog-index" ? "page" : undefined}
+                className={cn(
+                  "transition",
+                  isBlogSectionActive
+                    ? "font-medium text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                Blog
+              </AppLink>
+            </nav>
+            <button
+              type="button"
+              aria-label="Toggle theme"
+              onClick={() =>
+                setTheme((value) => (value === "dark" ? "light" : "dark"))
+              }
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-foreground hover:text-foreground"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </header>
+
+        {route.page === "home" && (
+          <>
+            <section>
+              <h1 className="max-w-[660px] font-serif text-[42px] font-normal leading-[1.05] tracking-normal text-foreground sm:text-[52px]">
+                {profile.title}
+              </h1>
+              <p className="mt-6 max-w-[620px] text-[15.5px] leading-8 text-muted-foreground">
+                {profile.bio}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {highlights.map((item) => (
                   <span
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      index === 0 ? "bg-foreground" : "bg-muted-foreground",
-                    )}
-                  />
-                </span>
-                <div>
-                  <h3 className="text-[15px] font-medium leading-6">
-                    {item.role}
-                  </h3>
-                  <p className="mt-1 text-[14.5px] leading-7 text-muted-foreground">
-                    {item.description}
-                  </p>
-                </div>
-                <p className="text-[14px] leading-6 text-muted-foreground sm:text-right">
-                  {item.period}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-
-        <Section title="Open Source" className="mt-16">
-          <div className="space-y-4">
-            <OpenSourceGroup
-              name="Rocket.Chat"
-              description="Contributions across Rocket.Chat and EmbeddedChat."
-              pullRequests={rocketChatPullRequests}
-            />
-            <OpenSourceGroup
-              name="Cal.com"
-              description="Contribution to Cal.com's open-source scheduling platform."
-              pullRequests={calComPullRequests}
-            />
-          </div>
-        </Section>
-
-        <Section title="Projects" className="mt-16">
-          <div className="space-y-5">
-            {selectedWork.map((work) => (
-              <ProjectCard key={work.name} work={work} />
-            ))}
-          </div>
-        </Section>
-
-        <Section title="Community & Skills" className="mt-16">
-          <div className="space-y-4">
-            {openSource.map((item) => (
-              <WorkLink key={item.name} href={item.href}>
-                <span className="flex items-start justify-between gap-4">
-                  <span className="block text-[15px] font-medium leading-6">
-                    {item.name}
+                    key={item}
+                    className="rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground"
+                  >
+                    {item}
                   </span>
-                  <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-foreground" />
-                </span>
-                <span className="mt-1 block text-[14.5px] leading-7 text-muted-foreground">
-                  {item.description}
-                </span>
-              </WorkLink>
-            ))}
-          </div>
-        </Section>
+                ))}
+              </div>
+              <nav
+                className="mt-6 flex flex-wrap gap-2 text-[14px] text-foreground"
+                aria-label="Contact and social links"
+              >
+                {socialLinks.map((link) => (
+                  <SocialLink key={link.label} {...link} />
+                ))}
+              </nav>
+            </section>
+
+            <Section title="Experience" className="mt-16">
+              <ol className="space-y-8" aria-label="Experience timeline">
+                {orderedExperience.map((item, index) => (
+                  <li
+                    key={item.role}
+                    className="relative grid gap-2 pl-9 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-6"
+                  >
+                    {index !== orderedExperience.length - 1 && (
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute left-[7px] top-5 h-[calc(100%+1.25rem)] w-px",
+                          index === 0 ? "bg-foreground" : "bg-border",
+                        )}
+                      />
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute left-0 top-1 flex h-4 w-4 items-center justify-center rounded-full border bg-background",
+                        index === 0 ? "border-foreground" : "border-border",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          index === 0 ? "bg-foreground" : "bg-muted-foreground",
+                        )}
+                      />
+                    </span>
+                    <div>
+                      <h3 className="text-[15px] font-medium leading-6">
+                        {item.role}
+                      </h3>
+                      <p className="mt-1 text-[14.5px] leading-7 text-muted-foreground">
+                        {item.description}
+                      </p>
+                    </div>
+                    <p className="text-[14px] leading-6 text-muted-foreground sm:text-right">
+                      {item.period}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+
+            <Section title="Open Source" className="mt-16">
+              <div className="space-y-4">
+                <OpenSourceGroup
+                  name="Rocket.Chat"
+                  description="Contributions across Rocket.Chat and EmbeddedChat."
+                  pullRequests={rocketChatPullRequests}
+                />
+                <OpenSourceGroup
+                  name="Cal.com"
+                  description="Contribution to Cal.com's open-source scheduling platform."
+                  pullRequests={calComPullRequests}
+                />
+              </div>
+            </Section>
+
+            <Section title="Projects" className="mt-16">
+              <div className="space-y-5">
+                {selectedWork.map((work) => (
+                  <ProjectCard key={work.name} work={work} />
+                ))}
+              </div>
+            </Section>
+
+            <Section
+              title="Blog"
+              className="mt-16"
+              action={
+                <AppLink
+                  href="/blog"
+                  className="inline-flex items-center gap-1 text-[13.5px] text-muted-foreground transition hover:text-foreground"
+                >
+                  <span>All posts</span>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </AppLink>
+              }
+            >
+              <BlogPostList posts={posts.slice(0, 4)} />
+            </Section>
+
+            <Section title="Community & Skills" className="mt-16">
+              <div className="space-y-4">
+                {openSource.map((item) => (
+                  <WorkLink key={item.name} href={item.href}>
+                    <span className="flex items-start justify-between gap-4">
+                      <span className="block text-[15px] font-medium leading-6">
+                        {item.name}
+                      </span>
+                      <ExternalLink className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition group-hover:text-foreground" />
+                    </span>
+                    <span className="mt-1 block text-[14.5px] leading-7 text-muted-foreground">
+                      {item.description}
+                    </span>
+                  </WorkLink>
+                ))}
+              </div>
+            </Section>
+          </>
+        )}
+
+        {route.page === "blog-index" && <BlogIndexView posts={posts} />}
+
+        {route.page === "blog-write" && <BlogEditor initialSlug={route.slug} />}
+
+        {route.page === "blog-post" &&
+          (activePost ? (
+            <BlogPostView post={activePost} />
+          ) : (
+            <NotFoundView isBlogPost />
+          ))}
+
+        {route.page === "not-found" && <NotFoundView />}
 
         <footer className="mt-16 pb-3 text-[14px] text-muted-foreground">
           (c) 2026 {profile.name}
@@ -471,18 +583,23 @@ function OpenSourceGroup({
 
 function Section({
   title,
+  action,
   className,
   children,
 }: {
   title: string;
+  action?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section className={cn(className)}>
-      <h2 className="mb-5 font-serif text-[24px] font-normal italic leading-none">
-        {title}
-      </h2>
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <h2 className="font-serif text-[24px] font-normal italic leading-none">
+          {title}
+        </h2>
+        {action}
+      </div>
       {children}
     </section>
   );

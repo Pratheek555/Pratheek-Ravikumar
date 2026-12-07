@@ -3,3 +3,7 @@ dist
 .bun-cache
 .edge-headless
 *.log
+.env
+.env.local
+.env.*.local
+.vercel
