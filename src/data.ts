@@ -2,11 +2,11 @@ export const profile = {
   name: "Pratheek Ravikumar",
   greet: "Namaskara",
   title: "I'm Pratheek Ravikumar.",
-  bio: "I like building and shipping real things: production web apps, event platforms, cloud-native workflows, and community workshops. Most of my work sits between frontend polish, backend practicality, and systems that people actually use.",
+  bio: "I like building and shipping real things: production web apps, event platforms, cloud-native workflows, C and CUDA systems projects, and community workshops. Most of my work sits between frontend polish, backend practicality, and systems that people actually use.",
   email: "mailto:pratheekravikumar55@gmail.com",
   linkedin: "https://www.linkedin.com/in/pratheekravikumar/",
   twitter: "https://x.com/Pratheekr5",
-  github: "https://github.com/pratheek555",
+  github: "https://github.com/Pratheek555",
 };
 
 export const highlights = [
@@ -47,6 +47,24 @@ export const experience = [
   },
 ];
 
+export const education = [
+  {
+    school: "VIT-AP",
+    description:
+      "Student at VIT-AP, with campus community work through GDG On Campus VIT-AP.",
+  },
+];
+
+export const skills = [
+  "C",
+  "CUDA",
+  "React",
+  "Next.js",
+  "MERN",
+  "Docker",
+  "Kubernetes",
+];
+
 export const selectedWork = [
   {
     name: "Drift",
@@ -55,6 +73,22 @@ export const selectedWork = [
     description:
       "An autonomous agent that imitates human behavior to perform tasks on your web app and discovers broken user flows or service interruptions during runtime.",
     href: "https://drift-prototype.vercel.app/",
+  },
+  {
+    name: "PolyMethNeural",
+    category: "ML Systems",
+    stack: "CUDA / C",
+    description:
+      "Compilation of neural network implementations of an MNIST classifier progressing from PyTorch and NumPy down to C and CUDA.",
+    href: "https://github.com/Pratheek555/PolyMethNeural",
+  },
+  {
+    name: "TensorTonic Solutions",
+    category: "GPU Programming",
+    stack: "CUDA",
+    description:
+      "Solutions to TensorTonic GPU and tensor programming problems in CUDA.",
+    href: "https://github.com/Pratheek555/TensorTonic-Solutions",
   },
   {
     name: "Westeel",

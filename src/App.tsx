@@ -24,12 +24,14 @@ import {
 import { BlogEditor } from "./components/BlogEditor";
 import {
   calComPullRequests,
+  education,
   experience,
   highlights,
   openSource,
   profile,
   rocketChatPullRequests,
   selectedWork,
+  skills,
 } from "./data";
 import { getAllPosts, getPostBySlug } from "./lib/blog";
 import { AppLink, useRoute } from "./lib/router";
@@ -273,6 +275,21 @@ function App() {
               </ol>
             </Section>
 
+            <Section title="Education" className="mt-16">
+              <div className="space-y-6">
+                {education.map((item) => (
+                  <div key={item.school}>
+                    <h3 className="text-[15px] font-medium leading-6">
+                      {item.school}
+                    </h3>
+                    <p className="mt-1 text-[14.5px] leading-7 text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </Section>
+
             <Section title="Open Source" className="mt-16">
               <div className="space-y-4">
                 <OpenSourceGroup
@@ -313,6 +330,16 @@ function App() {
             </Section>
 
             <Section title="Community & Skills" className="mt-16">
+              <div className="mb-5 flex flex-wrap gap-2">
+                {skills.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-border px-3 py-1 text-[13px] text-muted-foreground"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
               <div className="space-y-4">
                 {openSource.map((item) => (
                   <WorkLink key={item.name} href={item.href}>
@@ -345,8 +372,24 @@ function App() {
 
         {route.page === "not-found" && <NotFoundView />}
 
-        <footer className="mt-16 pb-3 text-[14px] text-muted-foreground">
-          (c) 2026 {profile.name}
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-3 pb-3 text-[14px] text-muted-foreground">
+          <span>(c) 2026 {profile.name}</span>
+          <nav
+            className="flex flex-wrap items-center gap-3"
+            aria-label="Footer social links"
+          >
+            {socialLinks.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.href.startsWith("http") ? "_blank" : undefined}
+                rel={link.href.startsWith("http") ? "noreferrer" : undefined}
+                className="transition hover:text-foreground"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
         </footer>
       </div>
       <Analytics />
@@ -432,7 +475,7 @@ function ProjectCard({ work }: { work: Project }) {
         if (disabled) event.preventDefault();
       }}
     >
-      {preview && (
+      {preview?.embeddable && (
         <span className="block border-b border-border bg-muted p-2">
           <span className="block overflow-hidden rounded-sm border border-border bg-background">
             <span className="flex h-7 items-center gap-1.5 border-b border-border bg-card px-3">
@@ -488,9 +531,12 @@ function getProjectPreview(href: string) {
     if (!["http:", "https:"].includes(url.protocol)) return null;
     if (url.hostname.includes("linkedin.com")) return null;
 
+    const host = url.hostname.replace(/^www\./, "");
+
     return {
-      host: url.hostname.replace(/^www\./, ""),
+      host,
       href: url.href,
+      embeddable: !host.includes("github.com"),
     };
   } catch {
     return null;
