@@ -75,20 +75,20 @@ export const selectedWork = [
     href: "https://drift-prototype.vercel.app/",
   },
   {
+    name: "gpt-2-cuda",
+    category: "ML Systems",
+    stack: "CUDA / C",
+    description:
+      "A GPT-2 (124M) inference engine built from scratch in C and CUDA with custom kernels. Naive kernel pass complete, passing 8/8 correctness checkpoints at a 17.45 tok/s baseline on a GTX 1650.",
+    href: "https://github.com/Pratheek555/gpt-2-cuda",
+  },
+  {
     name: "PolyMethNeural",
     category: "ML Systems",
     stack: "CUDA / C",
     description:
       "Compilation of neural network implementations of an MNIST classifier progressing from PyTorch and NumPy down to C and CUDA.",
     href: "https://github.com/Pratheek555/PolyMethNeural",
-  },
-  {
-    name: "TensorTonic Solutions",
-    category: "GPU Programming",
-    stack: "CUDA",
-    description:
-      "Solutions to TensorTonic GPU and tensor programming problems in CUDA.",
-    href: "https://github.com/Pratheek555/TensorTonic-Solutions",
   },
   {
     name: "Westeel",
