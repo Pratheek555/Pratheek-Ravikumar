@@ -91,14 +91,6 @@ export const selectedWork = [
     href: "https://github.com/Pratheek555/PolyMethNeural",
   },
   {
-    name: "TensorTonic Solutions",
-    category: "GPU Programming",
-    stack: "CUDA",
-    description:
-      "Solutions to TensorTonic GPU and tensor programming problems in CUDA.",
-    href: "https://github.com/Pratheek555/TensorTonic-Solutions",
-  },
-  {
     name: "Westeel",
     category: "Freelance Work",
     stack: "MERN",
